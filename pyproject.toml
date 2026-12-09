@@ -1,0 +1,46 @@
+[project]
+name = "recsys-test-project"
+version = "0.1.0"
+description = "Item-to-item recommendations from event history and item metadata"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "mlflow-skinny==3.17.0",
+    "polars>=1.30,<2",
+    "pyarrow>=20,<25",
+]
+
+[build-system]
+requires = ["uv_build>=0.11,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "recsys"
+module-root = "src"
+
+[project.scripts]
+recsys-check = "recsys.experiment:main"
+recsys-baseline = "recsys.baseline:main"
+
+[dependency-groups]
+dev = ["pytest>=9,<10", "ruff>=0.15,<0.17"]
+eda = ["ipykernel>=6.29,<8", "jupyterlab>=4.4,<5", "matplotlib>=3.9,<4", "numpy>=2,<3"]
+tracking = ["mlflow==3.17.0"]
+training = ["catboost>=1.2,<2", "numpy>=2,<3"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "C4", "PIE", "RUF", "PERF", "ANN"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ANN"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["recsys"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

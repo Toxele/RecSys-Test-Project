@@ -1,0 +1,4 @@
+name = "recsys-bootstrap"
+run_name = "parquet-check"
+data_dir = "dataset/public_dataset"
+tracking_uri = "http://127.0.0.1:5001"
