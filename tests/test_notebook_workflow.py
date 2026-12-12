@@ -51,3 +51,33 @@ def test_execution_order_covers_all_main_notebooks_once():
     }
     assert len(ORDER) == len(set(ORDER))
     assert set(ORDER) == files
+
+
+def test_repeated_execution_replaces_findings_without_growing_markdown():
+    code = nbformat.v4.new_code_cell("study.interpret('Finding')")
+    book = nbformat.v4.new_notebook(
+        cells=[
+            code,
+            nbformat.v4.new_markdown_cell("Finding"),
+            nbformat.v4.new_markdown_cell("Finding"),
+            nbformat.v4.new_markdown_cell("Authored explanation"),
+            nbformat.v4.new_code_cell("x = 2"),
+            nbformat.v4.new_markdown_cell("Finding"),
+        ]
+    )
+    for text in ["Finding", "Updated result", "Updated result"]:
+        code.outputs = [
+            nbformat.v4.new_output("display_data", data={"text/markdown": text}),
+            nbformat.v4.new_output("display_data", data={"text/plain": "2"}),
+        ]
+        finalize(book)
+        assert [c.source for c in book.cells if c.cell_type == "markdown"] == [
+            text,
+            "Authored explanation",
+            "Finding",
+        ]
+        assert book.cells[1].metadata["recsys_generated_by"] == code.id
+        assert code.outputs[0].data["text/plain"] == "2"
+    previous = nbformat.writes(book)
+    finalize(book)
+    assert nbformat.writes(book) == previous

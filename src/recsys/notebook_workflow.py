@@ -160,18 +160,37 @@ def clean_code(source: str) -> str:
 
 def finalize(notebook: nbformat.NotebookNode) -> None:
     cells = []
-    for cell in notebook.cells:
+    removed = set()
+    for index, cell in enumerate(notebook.cells):
+        if index in removed:
+            continue
         if cell.cell_type != "code":
             cells.append(cell)
             continue
         findings = [o.get("data", {}).get("text/markdown") for o in cell.outputs]
         findings = [text for text in findings if text]
+        if findings:
+            owner = cell.id
+            text = "\n\n".join(findings)
+            emitted = {" ".join(value.split()) for value in [text, *findings]}
+            # Replace earlier generated findings, retaining surrounding authored prose.
+            for position in range(index + 1, len(notebook.cells)):
+                previous = notebook.cells[position]
+                if previous.cell_type == "code":
+                    break
+                if previous.cell_type == "markdown" and (
+                    previous.metadata.get("recsys_generated_by") == owner
+                    or " ".join(previous.source.split()) in emitted
+                ):
+                    removed.add(position)
         cell.outputs = [o for o in cell.outputs if not o.get("data", {}).get("text/markdown")]
         cell.source = clean_code(cell.source)
         if cell.source.strip():
             cells.append(cell)
         if findings:
-            cells.append(nbformat.v4.new_markdown_cell("\n\n".join(findings)))
+            finding = nbformat.v4.new_markdown_cell(text)
+            finding.metadata["recsys_generated_by"] = owner
+            cells.append(finding)
     notebook.cells = cells
 
 
