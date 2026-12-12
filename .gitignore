@@ -30,6 +30,5 @@ build/
 *.db
 *.db-*
 .ipynb_checkpoints/
-/notebooks/
-*.ipynb
+*_draft.ipynb
 *.md

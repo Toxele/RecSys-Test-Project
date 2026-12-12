@@ -1,0 +1,10 @@
+name = "temporal-full-v2"
+data_dir = "dataset/public_dataset"
+output_dir = "artifacts/temporal-full-v2"
+anchor_hours = 6
+horizon_days = 1
+train_days = [-21, -20, -19, -18, -17, -16, -15, -14, -13, -12, -11, -10, -9, -8, -7, -6, -5]
+validation_days = [-4, -3]
+test_days = [-2, -1]
+primary_metric = "ndcg_10_positive"
+empty_target_ndcg = 0.0

@@ -1,0 +1,9 @@
+name = "multiday-v1"
+output_dir = "artifacts/multiday-v1"
+rolling_days = [-8, -7]
+validation_days = [-4, -3]
+rrf_offset = 60
+candidate_limit = 300
+source_limit = 100
+event_half_life_days = 3.0
+seed = 42

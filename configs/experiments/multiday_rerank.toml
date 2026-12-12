@@ -1,0 +1,11 @@
+name = "multiday-rerank-v1"
+output_dir = "artifacts/multiday-rerank-v1"
+source_dir = "artifacts/multiday-v1"
+reference_dir = "artifacts/full-als-v1/model"
+variant = "window7"
+train_days = [-21,-20,-19,-18,-17,-16,-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5]
+validation_days = [-4,-3]
+rolling_train_days = [-21,-20,-19,-18,-17,-16,-15,-14,-13,-12,-11,-10,-9]
+rolling_validation_days = [-8,-7]
+negative_count = 20
+seed = 42

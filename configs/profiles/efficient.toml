@@ -1,0 +1,12 @@
+role = "efficient"
+experiment_version = "integration-v1"
+model_name = "B_memory100"
+model_path = "artifacts/integration-v1/models/B_memory100/model.txt"
+metadata_path = "artifacts/integration-v1/models/B_memory100/model.json"
+model_sha256 = "9e761fc5295a2cd855c8681b49d296e1c7e1122d0e66bbedd936e0a6514dbc8e"
+candidate_limit = 100
+als = false
+memory = true
+validation_ndcg_10 = 0.1690509170826046
+validation_candidate_recall = 0.3652328183419547
+status = "validated offline; online serving not benchmarked"

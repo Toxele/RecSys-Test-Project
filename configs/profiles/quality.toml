@@ -1,0 +1,12 @@
+role = "quality"
+experiment_version = "integration-v1"
+model_name = "F_full300"
+model_path = "artifacts/integration-v1/models/F_full300/model.txt"
+metadata_path = "artifacts/integration-v1/models/F_full300/model.json"
+model_sha256 = "c01dcbbb84108b18c5d801e2ff2c417d0d1a3fcdc98c78af3acdca256f6ce92a"
+candidate_limit = 300
+als = true
+memory = true
+validation_ndcg_10 = 0.17239072944380335
+validation_candidate_recall = 0.4861907267030529
+status = "validated offline; online serving not benchmarked"

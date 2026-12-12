@@ -1,0 +1,11 @@
+name = "full-als-v1"
+output_dir = "artifacts/full-als-v1"
+integration_dir = "artifacts/integration-v1"
+baseline_model = "F_full300"
+train_days = [-21, -20, -19, -18, -17, -16, -15, -14, -13, -12, -11, -10, -9, -8, -7, -6, -5]
+validation_days = [-4, -3]
+candidate_limit = 300
+batch_rows = 100000
+score_check_atol = 0.0001
+score_check_rtol = 0.001
+seed = 42
