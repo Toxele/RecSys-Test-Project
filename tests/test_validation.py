@@ -42,6 +42,7 @@ def test_snapshot_excludes_future_features_contacts_anchor_and_other_regions(tmp
         BaselineConfig.load(Path("configs/experiments/baseline.toml")), data_dir=str(tmp_path)
     )
     queries, targets, features = prepare_snapshot(events, catalog, config, -1)
+    assert queries.filter(pl.col("user_id") == 7).height == 1
     request_id = queries.filter((pl.col("user_id") == 7) & (pl.col("anchor_item_id") == 1))[
         "request_id"
     ][0]
@@ -51,6 +52,18 @@ def test_snapshot_excludes_future_features_contacts_anchor_and_other_regions(tmp
     assert candidates["views_7d"][0] == 1
     assert candidates["label"][0] == 1
     assert candidates["pair_recency_hours"][0] == 2
+
+
+def test_prepared_contract_tracks_data_and_sampling_without_model_parameters():
+    from recsys.baseline_data import prepared_contract
+
+    config = BaselineConfig.load(Path("configs/experiments/baseline.toml"))
+    data = {"sha256": {"history.parquet": "one"}}
+    expected = prepared_contract(config, data)
+    assert prepared_contract(replace(config, iterations=400, threads=4), data) == expected
+    assert prepared_contract(replace(config, max_queries=20), data) != expected
+    assert prepared_contract(config, {"sha256": {"history.parquet": "two"}}) != expected
+    assert expected["query_unit"] == "latest-view-per-user-microcategory-region"
 
 
 def test_model_parameters_reuse_prepared_data_but_sampling_changes_it():

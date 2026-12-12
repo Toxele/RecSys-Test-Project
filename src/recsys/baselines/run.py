@@ -77,6 +77,8 @@ def predict_cutoff(
     sample_path = (
         Path(protocol.output_dir) / f"user_sample_{protocol.sample_modulo}_{protocol.seed}.parquet"
     )
+    if not sample_path.exists() and protocol.prepared_dir:
+        sample_path = Path(protocol.prepared_dir).parent / sample_path.name
     events = pl.read_parquet(sample_path)
     contacts = (
         events.filter(

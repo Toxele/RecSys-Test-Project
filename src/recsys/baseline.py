@@ -125,6 +125,20 @@ def run(config: BaselineConfig, variants: list[str], models: list[str]) -> None:
     for variant in variants:
         columns = FEATURE_SETS[variant]
         for kind in models:
+            directory = output / f"{kind}_{variant}"
+            marker = directory / "complete.json"
+            if marker.exists():
+                saved = json.loads(marker.read_text(encoding="utf-8"))
+                if saved["source_hash"] != source_hash:
+                    raise ValueError(
+                        "Completed model belongs to another code version. Use a new output_dir."
+                    )
+                if all(
+                    (directory / f"{role}_queries.parquet").exists()
+                    for role in ["validation", "test"]
+                ):
+                    records.extend(saved["records"])
+                    continue
             print(f"Training {kind}, features={variant}", flush=True)
             started = perf_counter()
             train = split_data["train"][2]
@@ -167,6 +181,7 @@ def run(config: BaselineConfig, variants: list[str], models: list[str]) -> None:
                 tags={"mlflow.runName": f"{kind}-{variant}", "code_sha256": source_hash},
             )
             run_id = run.info.run_id
+            model_records = []
             try:
                 client.log_dict(run_id, asdict(config), "config.json")
                 client.log_batch(
@@ -233,6 +248,7 @@ def run(config: BaselineConfig, variants: list[str], models: list[str]) -> None:
                         "run_id": run_id,
                     }
                     records.append(record)
+                    model_records.append(record)
                     print(json.dumps(record), flush=True)
                     daily_records = []
                     for day in (
@@ -247,6 +263,10 @@ def run(config: BaselineConfig, variants: list[str], models: list[str]) -> None:
                     client.log_artifact(run_id, str(directory / f"{split}_daily.csv"))
                     client.log_artifact(run_id, str(directory / f"{split}_queries.parquet"))
                 client.set_terminated(run_id, status="FINISHED")
+                marker.write_text(
+                    json.dumps({"source_hash": source_hash, "records": model_records}, indent=2),
+                    encoding="utf-8",
+                )
             except Exception:
                 client.set_terminated(run_id, status="FAILED")
                 raise
@@ -274,7 +294,11 @@ def run(config: BaselineConfig, variants: list[str], models: list[str]) -> None:
                     {
                         "model": kind,
                         "features": variant,
-                        **paired_interval(pl.read_parquet(a), pl.read_parquet(b), config.seed),
+                        **paired_interval(
+                            pl.read_parquet(a).filter(pl.col("relevant_items") > 0),
+                            pl.read_parquet(b).filter(pl.col("relevant_items") > 0),
+                            config.seed,
+                        ),
                     }
                 )
         without_week = output / f"{kind}_no_week/test_queries.parquet"
@@ -285,7 +309,9 @@ def run(config: BaselineConfig, variants: list[str], models: list[str]) -> None:
                     "model": kind,
                     "features": "week_addition",
                     **paired_interval(
-                        pl.read_parquet(without_week), pl.read_parquet(with_week), config.seed
+                        pl.read_parquet(without_week).filter(pl.col("relevant_items") > 0),
+                        pl.read_parquet(with_week).filter(pl.col("relevant_items") > 0),
+                        config.seed,
                     ),
                 }
             )
@@ -353,3 +379,7 @@ def verify_run_contract(config: BaselineConfig, *, prepared_key: str | None = No
             json.dumps({"config": asdict(config), "prepared_key": prepared_key}, indent=2),
             encoding="utf-8",
         )
+
+
+if __name__ == "__main__":
+    main()

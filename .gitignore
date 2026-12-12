@@ -31,4 +31,4 @@ build/
 *.db-*
 .ipynb_checkpoints/
 *_draft.ipynb
-*.md
+[[]Temp[]]*.ipynb

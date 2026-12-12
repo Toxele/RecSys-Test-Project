@@ -223,9 +223,11 @@ def neural_data(
         .select(TOKEN_COLUMNS)
         .collect(engine="streaming")
     )
-    events = pl.read_parquet(
-        Path(protocol.output_dir) / f"user_sample_{protocol.sample_modulo}_{protocol.seed}.parquet"
-    )
+    sample_name = f"user_sample_{protocol.sample_modulo}_{protocol.seed}.parquet"
+    events_path = Path(protocol.output_dir) / sample_name
+    if not events_path.exists() and protocol.prepared_dir:
+        events_path = Path(protocol.prepared_dir).parent / sample_name
+    events = pl.read_parquet(events_path)
     packed = {}
     for role, part in splits.items():
         print(f"Packing {role} histories", flush=True)

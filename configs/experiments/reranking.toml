@@ -1,6 +1,6 @@
-name = "reranking-v2"
+name = "reranking-v3"
 protocol_config = "configs/experiments/baseline.toml"
-output_dir = "artifacts/reranking-v2"
+output_dir = "artifacts/reranking-v3"
 tracking_uri = "sqlite:///artifacts/baseline-v1/mlflow.db"
 feature_set = "no_week"
 history_length = 32
@@ -20,3 +20,4 @@ tversky_beta = 0.7
 tversky_weight = 0.2
 threads = 2
 seed = 42
+primary_metric = "ndcg_10_positive"

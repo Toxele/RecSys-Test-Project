@@ -1,6 +1,6 @@
-name = "classic-v1"
+name = "classic-v2"
 protocol_config = "configs/experiments/baseline.toml"
-output_dir = "artifacts/classic-v1"
+output_dir = "artifacts/classic-v2"
 tracking_uri = "sqlite:///artifacts/baseline-v1/mlflow.db"
 fit_days = 14
 top_k = 100
