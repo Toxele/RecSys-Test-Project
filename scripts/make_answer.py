@@ -25,6 +25,11 @@ def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(description=__doc__)
     result.add_argument("--data-dir", type=Path, default=Path("dataset/public_dataset"))
     result.add_argument("--requests", type=Path)
+    result.add_argument(
+        "--extra", action="store_true", help="create answer_extra.csv in market batches"
+    )
+    result.add_argument("--batch-queries", type=int, default=10000)
+    result.add_argument("--extra-workers", type=int, choices=[1, 2], default=1)
     result.add_argument("--output-dir", type=Path, default=Path("artifacts/submission-v2"))
     result.add_argument("--output", type=Path, default=Path("answer.csv"))
     result.add_argument(
@@ -37,6 +42,29 @@ def parser() -> argparse.ArgumentParser:
 
 
 def commands(args: argparse.Namespace) -> list[list[str]]:
+    if args.extra:
+        if args.requests or args.verify_reference:
+            raise ValueError("--extra selects requests_extra.parquet and its own reference")
+        if args.output_dir == Path("artifacts/submission-v2"):
+            args.output_dir = Path("artifacts/submission-extra-v1")
+        if args.output == Path("answer.csv"):
+            args.output = Path("answer_extra.csv")
+        return [
+            [
+                "-m",
+                "recsys.serving.extra",
+                "--data-dir",
+                str(args.data_dir),
+                "--output-dir",
+                str(args.output_dir),
+                "--output",
+                str(args.output),
+                "--batch-queries",
+                str(args.batch_queries),
+                "--workers",
+                str(args.extra_workers),
+            ]
+        ]
     options = ["--data-dir", str(args.data_dir), "--output-dir", str(args.output_dir)]
     if args.requests:
         options += ["--requests", str(args.requests)]
@@ -69,8 +97,9 @@ def publish_answer(source: Path, destination: Path, reference: str | None) -> st
 
 def main() -> None:
     args = parser().parse_args()
+    planned = commands(args)
     if args.dry_run:
-        for command in commands(args):
+        for command in planned:
             print(subprocess.list2cmdline([sys.executable, *command]))
         print(f"Audited CSV -> {args.output}")
         return
@@ -83,6 +112,14 @@ def main() -> None:
     ]:
         environment.setdefault(name, "2" if name == "POLARS_MAX_THREADS" else "1")
     environment.setdefault("MLFLOW_DISABLE_AGENT_HINT", "1")
+    if args.extra:
+        subprocess.run(
+            [sys.executable, "-X", "utf8", "-u", *planned[0]],
+            cwd=ROOT,
+            env=environment,
+            check=True,
+        )
+        return
     profile = tomllib.loads((ROOT / "configs/profiles/quality.toml").read_text(encoding="utf-8"))
     release_path = ROOT / profile["release"]
     release = json.loads(release_path.read_text(encoding="utf-8"))

@@ -12,7 +12,19 @@
   },
   "reference_answer": {
     "sha256": "ced03094178e5a84f85beab2ba1a8e235a4c73af1517eadda324c0f5cb465287",
-    "requests": 31038
+    "requests": 31038,
+    "data_sha256": {
+      "catalog.parquet": "e9f144e538038f80723afaa6fd7d5eba73859546c32f1db4a06a94bbec23a2ec",
+      "history.parquet": "064eb96a435bfb2b075ac5744e37f2988257cbfbed828635a073f6695a97f249",
+      "requests.parquet": "9ac8b89384fbeaa4dacfe8cb6a67a186ebaa0ab2f36410c2b91eb9022d084b36"
+    }
   },
-  "als_confidence_accumulator": "float64"
+  "als_confidence_accumulator": "float64",
+  "reference_extra": {
+    "file": "answer_extra.csv",
+    "sha256": "e2ec7514f5e0c46fe3e85a577738a79f07f294b5dcc0993d8ab3fc8eadaf2f47",
+    "requests": 539098,
+    "batch_queries": 10000,
+    "requests_sha256": "cef8e04ed6cf1c0963756e68762f4c74aefa9ff547d05dd9069f64b59ed230ae"
+  }
 }

@@ -30,12 +30,127 @@ def test_frozen_submission_bundle_matches_profile_and_saved_validation():
     assert validation["ranking"]["ndcg_10_positive"] > 0
 
 
+def test_published_extra_csv_matches_frozen_reference():
+    import csv
+    import json
+
+    from recsys.releases import sha256
+
+    release = json.loads(Path("models/quality/release.json").read_text(encoding="utf-8"))
+    reference = release["reference_extra"]
+    path = Path(reference["file"])
+    assert sha256(path) == reference["sha256"]
+    with path.open(encoding="utf-8", newline="") as handle:
+        rows = csv.reader(handle)
+        assert next(rows) == ["request_id", "item_ids"]
+        assert sum(1 for _ in rows) == reference["requests"]
+
+
 def test_submission_stages_do_not_train_ranker_or_require_research_inputs():
     module = submission_module()
     args = module.parser().parse_args(["--requests", "custom.parquet"])
     commands = module.commands(args)
     assert [c[3] for c in commands] == ["sources", "features", "export"]
     assert all(c[-2:] == ["--requests", "custom.parquet"] for c in commands)
+
+
+def test_extra_mode_uses_independent_output_and_resumable_market_batches():
+    module = submission_module()
+    args = module.parser().parse_args(["--extra"])
+    commands = module.commands(args)
+    assert len(commands) == 1
+    assert commands[0][:2] == ["-m", "recsys.serving.extra"]
+    assert args.output == Path("answer_extra.csv")
+    assert args.output_dir == Path("artifacts/submission-extra-v1")
+    with pytest.raises(ValueError, match="own reference"):
+        module.commands(module.parser().parse_args(["--extra", "--verify-reference"]))
+
+
+def test_extra_market_batches_never_split_a_market_and_keep_all_requests():
+    from recsys.serving.extra import market_batches
+
+    q = pl.DataFrame(
+        {
+            "request_id": ["a", "b", "c", "d", "e"],
+            "microcat_id": [1, 2, 1, 3, 3],
+            "region_id": [1] * 5,
+        }
+    )
+    batches = market_batches(q, 2)
+    assert sorted(pl.concat(batches)["request_id"].to_list()) == sorted(q["request_id"].to_list())
+    assert [b.height for b in batches] == [2, 1, 2]
+    assert all(b["microcat_id"].n_unique() == 1 for b in batches)
+
+
+def test_extra_merge_preserves_primary_answers_and_original_extended_order():
+    from recsys.serving.extra import combine_answers, ranked_lists
+
+    q = pl.DataFrame({"request_id": ["new", "primary", "empty"]})
+    pieces = [
+        pl.DataFrame(
+            {"request_id": ["empty", "primary", "new"], "item_ids": ["", "20 10", "-3 40"]}
+        )
+    ]
+    primary = pl.DataFrame({"request_id": ["primary"], "item_ids": ["10 20"]})
+    merged, differences = combine_answers(q, pieces, primary)
+    assert merged["request_id"].to_list() == ["new", "primary", "empty"]
+    assert merged["item_ids"].to_list() == ["-3 40", "10 20", ""]
+    assert differences == 1
+    top = ranked_lists(merged)
+    assert top["rank"].to_list() == [1, 2, 1, 2]
+    assert top["item_id"].to_list() == [-3, 40, 10, 20]
+    with pytest.raises(ValueError, match="Incomplete"):
+        combine_answers(q, [pieces[0].head(1)], primary)
+
+
+def test_extra_rejects_reused_request_ids_with_changed_context():
+    from recsys.serving.extra import shared_requests
+
+    q = pl.DataFrame(
+        {
+            "request_id": ["a"],
+            "user_id": [1],
+            "anchor_item_id": [10],
+            "anchor_view_offset_us": [-10],
+        }
+    )
+    shared_requests(q, q)
+    with pytest.raises(ValueError, match="original request records"):
+        shared_requests(q, q.with_columns(pl.lit(2).alias("user_id")))
+
+
+def test_extra_resume_verifies_finished_part_without_retraining(tmp_path, monkeypatch):
+    import json
+
+    from recsys.releases import sha256
+    from recsys.serving.extra import run_batch
+
+    (tmp_path / "parts").mkdir()
+    (tmp_path / "audits").mkdir()
+    part = tmp_path / "parts/0000.csv"
+    part.write_text("request_id,item_ids\na,10\n")
+    (tmp_path / "audits/0000.json").write_text(
+        json.dumps({"queries": 1, "answer_sha256": sha256(part), "violations": 0})
+    )
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("A completed part started model preparation")
+
+    monkeypatch.setattr("recsys.serving.extra.subprocess.run", forbidden)
+    assert run_batch(0, pl.DataFrame({"request_id": ["a"]}), tmp_path, tmp_path, [], 1) == 1
+    part.write_text("changed")
+    with pytest.raises(ValueError, match="Invalid completed batch"):
+        run_batch(0, pl.DataFrame({"request_id": ["a"]}), tmp_path, tmp_path, [], 1)
+
+
+def test_extra_cleanup_cannot_remove_paths_outside_its_scratch_directory(tmp_path):
+    from recsys.serving.extra import remove_work
+
+    protected = tmp_path / "protected"
+    protected.mkdir()
+    with pytest.raises(ValueError, match="escapes"):
+        remove_work(tmp_path, protected)
+    assert protected.exists()
 
 
 def test_submission_rejects_reference_mismatch_and_preserves_existing_output(tmp_path):
