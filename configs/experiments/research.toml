@@ -1,0 +1,14 @@
+name = "research-v1"
+protocol_config = "configs/experiments/temporal.toml"
+classic_config = "configs/experiments/classic.toml"
+output_dir = "artifacts/research-v1"
+tracking_uri = "sqlite:///artifacts/baseline-v1/mlflow.db"
+background_queries_per_day = 500
+seed = 42
+iterations = 150
+depth = 6
+learning_rate = 0.08
+threads = 2
+rrf_offset = 60
+als_min_incremental_recall = 0.02
+learning_curve_sizes = [1000, 5000, 10000, 25000]

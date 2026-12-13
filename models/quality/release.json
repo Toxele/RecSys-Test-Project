@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "id": "full-als-v1",
+  "model_name": "full_similarities",
+  "model_file": "model.txt",
+  "metadata_file": "model.json",
+  "validation_file": "validation.json",
+  "files": {
+    "model.txt": "2aac4f5e61c52ed5e7f3c6a830fa1062abcdaf0964507f3bdb30d60ce6febda0",
+    "model.json": "14e2d8eef26f9576f77b7b56cb1734059d5381e64815b82143ca497b5fb88bc8",
+    "validation.json": "8c193f7ef39ef16821db35dcd7add494c4a787f6fac10e5f2c144f82caec3bf9"
+  },
+  "reference_answer": {
+    "sha256": "ced03094178e5a84f85beab2ba1a8e235a4c73af1517eadda324c0f5cb465287",
+    "requests": 31038
+  },
+  "als_confidence_accumulator": "float64"
+}

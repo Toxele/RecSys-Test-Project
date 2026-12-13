@@ -20,16 +20,45 @@ module-root = "src"
 [project.scripts]
 recsys-check = "recsys.experiment:main"
 recsys-baseline = "recsys.baseline:main"
+recsys-classic = "recsys.baselines.run:main"
+recsys-rerank = "recsys.reranking.run:main"
 
 [dependency-groups]
 dev = ["pytest>=9,<10", "ruff>=0.15,<0.17"]
 eda = ["ipykernel>=6.29,<8", "jupyterlab>=4.4,<5", "matplotlib>=3.9,<4", "numpy>=2,<3"]
 tracking = ["mlflow==3.17.0"]
-training = ["catboost>=1.2,<2", "numpy>=2,<3"]
+neural = ["torch==2.9.1"]
+training = [
+    { include-group = "tracking" },
+    "catboost>=1.2,<2",
+    "implicit>=0.7.3,<1",
+    "lightgbm>=4.6,<5",
+    "numpy>=2,<3",
+    "psutil==7.2.2",
+    "scipy>=1.13,<2",
+    "threadpoolctl>=3,<4",
+]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cu128", marker = "sys_platform == 'win32'" },
+    { index = "pytorch-cpu", marker = "sys_platform != 'win32'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+extend-exclude = ["notebooks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "C4", "PIE", "RUF", "PERF", "ANN"]

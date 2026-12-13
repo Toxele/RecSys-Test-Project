@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "id": "integration-v1",
+  "model_name": "B_memory100",
+  "model_file": "model.txt",
+  "metadata_file": "model.json",
+  "validation_file": "validation.json",
+  "files": {
+    "model.txt": "9e761fc5295a2cd855c8681b49d296e1c7e1122d0e66bbedd936e0a6514dbc8e",
+    "model.json": "6bfd5b5f4704988126c4edcf01efcd08b0377f428ccb4b7b7019583068106107",
+    "validation.json": "c0d603aa1709d39deaf58106c1b5aed6673409107d69abb8468c8648505cf652"
+  }
+}

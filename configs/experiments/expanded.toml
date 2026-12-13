@@ -1,0 +1,12 @@
+name = "expanded-v1"
+baseline_config = "configs/experiments/research.toml"
+output_dir = "artifacts/expanded-v1"
+candidate_limits = [100, 300, 500]
+retrieval_limits = [100, 200, 300, 500]
+negative_count = 20
+selector_iterations = 80
+selector_leaves = 15
+selector_warmup_days = 5
+selector_block_days = 4
+als_min_incremental_recall = 0.02
+probe_queries = 5000

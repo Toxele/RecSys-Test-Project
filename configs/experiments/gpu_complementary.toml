@@ -1,0 +1,17 @@
+output_dir = "artifacts/gpu-complementary-v1"
+train_days = [-16, -15, -14, -13, -12, -11, -10, -9]
+validation_days = [-8, -7]
+initialization_day = -9
+market_min_items = 1000
+market_max_items = 100000
+dimensions = 32
+context_items = 20
+epochs = 20
+batch_size = 256
+negatives = 16
+learning_rate = 0.002
+missed_weight = 3.0
+temperature = 0.1
+seed = 42
+gpu_memory_fraction = 0.25
+minimum_free_ram_gib = 3.0

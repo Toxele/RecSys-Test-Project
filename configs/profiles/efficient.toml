@@ -1,0 +1,6 @@
+role = "efficient"
+release = "models/efficient/release.json"
+candidate_limit = 100
+als = false
+memory = true
+full_als_similarities = false

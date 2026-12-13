@@ -18,6 +18,7 @@ build/
 /dataset/
 /data/
 /artifacts/
+/answer.csv
 /mlruns/
 /mlartifacts/
 *.parquet
@@ -30,6 +31,5 @@ build/
 *.db
 *.db-*
 .ipynb_checkpoints/
-/notebooks/
-*.ipynb
-*.md
+*_draft.ipynb
+[[]Temp[]]*.ipynb

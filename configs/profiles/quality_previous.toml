@@ -1,0 +1,6 @@
+role = "quality_previous"
+release = "models/quality_previous/release.json"
+candidate_limit = 300
+als = true
+memory = true
+full_als_similarities = false

@@ -1,0 +1,60 @@
+{
+  "scope": "in-process full single request, anchor lookup, RAM history, retrieval, features, scoring, filtering and serialization; no HTTP/network or queue",
+  "sample_seed": 42,
+  "requests": 200,
+  "markets": 154,
+  "repeats": 2,
+  "threads": 2,
+  "preparation_seconds": null,
+  "rss_after_bytes": null,
+  "summary_recovered_from_saved_measurements": true,
+  "stages": {
+    "history": {
+      "p50_ms": 0.18980000004376052,
+      "p95_ms": 0.2795249997461723,
+      "p99_ms": 0.3585299999394917
+    },
+    "retrieval": {
+      "p50_ms": 33.3381000002646,
+      "p95_ms": 92.1792099997219,
+      "p99_ms": 115.53928699982862
+    },
+    "features": {
+      "p50_ms": 142.12305000000924,
+      "p95_ms": 198.58128000003032,
+      "p99_ms": 218.9944660002447
+    },
+    "score": {
+      "p50_ms": 2.9944500001874985,
+      "p95_ms": 4.000314999734654,
+      "p99_ms": 4.94341900006929
+    },
+    "filter_serialize": {
+      "p50_ms": 1.0780500001601467,
+      "p95_ms": 33.188979999977136,
+      "p99_ms": 52.80921099987595
+    },
+    "total": {
+      "p50_ms": 185.06820000015978,
+      "p95_ms": 323.1230399999047,
+      "p99_ms": 377.4252399999522
+    }
+  },
+  "first_pass": {
+    "p50_ms": 181.54729999992014,
+    "p95_ms": 316.8150600001126,
+    "p99_ms": 343.0824859998662
+  },
+  "eligibility_violations": 0,
+  "repeat_identical": true,
+  "batch_order_mismatches": 1,
+  "batch_item_set_mismatches": 0,
+  "batch_top10_identical": false,
+  "diagnosis": "one request has near-tied Float32 ALS scores differing by up to 5.59e-9 between batched and vector matrix multiplication; fixed batch release unchanged",
+  "hardware": {
+    "cpu": "Intel Core i5-10400F, 6 cores / 12 threads",
+    "ram_gib": 16,
+    "gpu": "NVIDIA RTX 3060 12GB",
+    "inference_device": "CPU"
+  }
+}

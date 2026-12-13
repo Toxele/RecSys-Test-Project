@@ -60,6 +60,7 @@ class BaselineConfig:
     learning_rate: float
     threads: int
     seed: int
+    prepared_dir: str | None = None
 
     @classmethod
     def load(cls, path: Path) -> BaselineConfig:
@@ -137,6 +138,11 @@ def prepare_snapshot(
         .join(lookup, on="item_id", how="inner")
         .drop_nulls(["microcat_id", "region_id"])
         .rename({"item_id": "anchor_item_id", "location_id": "anchor_location_id"})
+        .sort(
+            ["user_id", "microcat_id", "region_id", "event_time_offset_us", "anchor_item_id"],
+            descending=[False, False, False, True, False],
+        )
+        .unique(["user_id", "microcat_id", "region_id"], keep="first", maintain_order=True)
         .with_columns(
             pl.struct("user_id", "anchor_item_id").hash(seed=config.seed).alias("sample_order")
         )
@@ -348,8 +354,24 @@ def prepare_snapshot(
 def prepare_all(config: BaselineConfig) -> list[tuple[int, str, Path]]:
     print("Preparing dataset signature and fixed temporal snapshots", flush=True)
     manifest = dataset_manifest(config)
-    cache_dir = Path(config.output_dir).parent / "baseline-cache" / _cache_key(config, manifest)
+    cache_dir = (
+        Path(config.prepared_dir)
+        if config.prepared_dir
+        else Path(config.output_dir).parent / "baseline-cache" / _cache_key(config, manifest)
+    )
     cache_dir.mkdir(parents=True, exist_ok=True)
+    if config.prepared_dir:
+        expected = prepared_contract(config, manifest)
+        contract_file = cache_dir / "contract.json"
+        if contract_file.exists():
+            if json.loads(contract_file.read_text(encoding="utf-8"))["inputs"] != expected:
+                raise ValueError(
+                    "Prepared snapshots differ from the requested data or query protocol"
+                )
+        elif any(cache_dir.glob("*/complete.json")):
+            raise ValueError("Existing snapshots require a verified corrected-query contract")
+        else:
+            contract_file.write_text(json.dumps({"inputs": expected}, indent=2), encoding="utf-8")
     schedule = [
         (day, split, cache_dir / str(day))
         for split, days in (
@@ -359,7 +381,11 @@ def prepare_all(config: BaselineConfig) -> list[tuple[int, str, Path]]:
         )
         for day in days
     ]
-    if all((path / "complete.json").exists() for _, _, path in schedule):
+    if all(
+        (path / "complete.json").exists()
+        and all((path / f"{name}.parquet").exists() for name in ["queries", "targets", "features"])
+        for _, _, path in schedule
+    ):
         return schedule
     events_path = (
         Path(config.output_dir) / f"user_sample_{config.sample_modulo}_{config.seed}.parquet"
@@ -389,7 +415,13 @@ def prepare_all(config: BaselineConfig) -> list[tuple[int, str, Path]]:
     ):
         for day in days:
             directory = cache_dir / str(day)
-            if not (directory / "complete.json").exists():
+            if not (
+                (directory / "complete.json").exists()
+                and all(
+                    (directory / f"{name}.parquet").exists()
+                    for name in ["queries", "targets", "features"]
+                )
+            ):
                 started = perf_counter()
                 print(f"Preparing cutoff day {day} ({split})", flush=True)
                 directory.mkdir(exist_ok=True)
@@ -411,3 +443,24 @@ def prepare_all(config: BaselineConfig) -> list[tuple[int, str, Path]]:
                 print(json.dumps(info), flush=True)
             output.append((day, split, directory))
     return output
+
+
+def prepared_contract(config: BaselineConfig, manifest: dict) -> dict:
+    """Versioned data contract independent of model settings and output directories."""
+    return {
+        "query_unit": "latest-view-per-user-microcategory-region",
+        "version": 2,
+        "dataset": manifest,
+        "parameters": {
+            name: getattr(config, name)
+            for name in [
+                "sample_modulo",
+                "max_queries",
+                "anchor_hours",
+                "candidate_budget",
+                "popular_pool",
+                "recent_pool",
+                "seed",
+            ]
+        },
+    }

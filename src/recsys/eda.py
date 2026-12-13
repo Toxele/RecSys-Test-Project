@@ -65,11 +65,39 @@ class EdaStudy:
         }
         self.timings: list[dict[str, object]] = []
         self.artifacts: list[Path] = []
+        fingerprint_path = self.cache_dir / "input_fingerprint.json"
+        stored = (
+            json.loads(fingerprint_path.read_text(encoding="utf-8"))
+            if fingerprint_path.exists()
+            else {}
+        )
+        if stored.get("stats") != self.fingerprint:
+            from recsys.releases import sha256
+
+            stored = {
+                "stats": self.fingerprint,
+                "content": {name: sha256(path) for name, path in self.files.items()},
+            }
+            fingerprint_path.write_text(json.dumps(stored, indent=2), encoding="utf-8")
+        self.content_fingerprint = stored["content"]
 
     def cached(self, name: str, query: pl.LazyFrame) -> pl.DataFrame:
         payload = json.dumps({"files": self.fingerprint, "settings": self.settings}, sort_keys=True)
-        key = hashlib.sha256((payload + query.explain(optimized=False)).encode()).hexdigest()[:16]
+        plan = query.explain(optimized=False)
+        legacy_key = hashlib.sha256((payload + plan).encode()).hexdigest()[:16]
+        portable_plan = plan.replace(str(self.root), "${PROJECT}").replace(
+            self.root.as_posix(), "${PROJECT}"
+        )
+        portable_payload = json.dumps(
+            {"files": self.content_fingerprint, "settings": self.settings}, sort_keys=True
+        )
+        key = hashlib.sha256((portable_payload + portable_plan).encode()).hexdigest()[:16]
         path = self.cache_dir / f"{name}-{key}.parquet"
+        legacy = self.cache_dir / f"{name}-{legacy_key}.parquet"
+        if not path.exists() and legacy.exists():
+            from shutil import copyfile
+
+            copyfile(legacy, path)
         start = perf_counter()
         hit = path.exists()
         if hit:
