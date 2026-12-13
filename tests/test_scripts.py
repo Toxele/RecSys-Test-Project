@@ -31,6 +31,14 @@ def test_only_requires_a_notebook_run():
         module.plan(module.parser().parse_args(["--only", "experiments/01_baseline_comparison"]))
 
 
+def test_export_schedules_the_frozen_pipeline_without_ranker_training():
+    module = runner()
+    steps = module.plan(module.parser().parse_args(["--export"]))
+    assert steps == [
+        ("Export and audit recommendations", ["scripts/make_answer.py", "--verify-reference"])
+    ]
+
+
 def test_dry_run_never_executes_a_subprocess(monkeypatch):
     module = runner()
     monkeypatch.setattr(

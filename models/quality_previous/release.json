@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "id": "integration-v1",
+  "model_name": "F_full300",
+  "model_file": "model.txt",
+  "metadata_file": "model.json",
+  "validation_file": "validation.json",
+  "files": {
+    "model.txt": "c01dcbbb84108b18c5d801e2ff2c417d0d1a3fcdc98c78af3acdca256f6ce92a",
+    "model.json": "3df8b2ff8c01889aa87b1fabd7d0b798dee5b6fa718f7fae635d42dc300726db",
+    "validation.json": "3b795cb498f1be5203d12bd5cb1d320e0b32111cf8d34b32c990cdbb98a7ff3c"
+  }
+}

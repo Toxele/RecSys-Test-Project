@@ -23,13 +23,13 @@
 | Ноутбук | Роль |
 |---|---|
 | [Классические методы](../notebooks/baselines/01_classic_comparison.ipynb) | Четыре источника на выборке 1% пользователей |
-| [Шесть ранжировщиков](../notebooks/baselines/02_reranking_comparison.ipynb) | Деревья, MLP, Transformer и Tversky на фиксированной сотне кандидатов |
+| [Шесть ранжировщиков](../notebooks/baselines/02_reranking_comparison.ipynb) | Пилот на 1% пользователей: деревья, MLP, Transformer и Tversky на фиксированной сотне кандидатов |
 | [Отбор кандидатов](../notebooks/baselines/03_retrieval_benchmark.ipynb) | Оценка источников кандидатов и их объединений |
 | [Бюджет памяти](../notebooks/baselines/04_source_budget.ipynb) | Сколько мест отдавать ранее просмотренным объявлениям |
 | [Признаки из EDA](../notebooks/experiments/01_baseline_comparison.ipynb) | Отдельный вклад поведения пользователя, свежести спроса и недельного блока |
 | [Обучающая выборка](../notebooks/experiments/02_training_sampling.ipynb) | Объём обучения, отрицательные примеры, источники и признаки их происхождения |
 | [Память и ранкер](../notebooks/experiments/04_memory_ranker.ipynb) | Доходит ли польза личной памяти до Top-10 |
-| [Общий retrieval](../notebooks/experiments/05_integrated_retrieval.ipynb) | Как объединяются широкий пул, ALS и память. Здесь зафиксированы рабочие профили |
+| [Общий retrieval](../notebooks/experiments/05_integrated_retrieval.ipynb) | Как объединяются широкий пул, ALS и память. Выбор F_full300, предшествующего финальному quality |
 | [Ошибки и признаки](../notebooks/experiments/06_ranking_errors_and_features.ipynb) | Что мешает найденным целям и помогают ли география и дополнительные ALS-сигналы |
 | [Полные ALS-сходства](../notebooks/experiments/07_full_als_and_matched_ranks.ipynb) | Как отделить сходство от стартового ранга и проверить его в ранкере |
 | [Междневной retrieval в ранкере](../notebooks/experiments/08_multiday_ranking.ipynb) | Даёт ли дополнительное покрытие улучшение итогового NDCG |
@@ -46,6 +46,7 @@
 | [Пропуски ALS](../notebooks/representations/02_als_missed_targets.ipynb) | Какие цели находят другие источники и что остаётся вне всех источников |
 | [Небольшая аудитория](../notebooks/representations/03_sparse_item_coverage.ipynb) | Где возникает ограничение покрытия редких объявлений |
 | [Междневные связи](../notebooks/retrieval/01_multiday_covisitation.ipynb) | Помогает ли объединять взаимодействия пользователя между днями |
+| [Направленные переходы](../notebooks/retrieval/02_directed_transitions.ipynb) | Соседние просмотры как источник и признаки. Проверка завершена, подтверждённого прироста нет |
 | [GPU-пилот](../notebooks/representations/04_gpu_complementary_pilot.ipynb) | Может ли обучаемый источник дополнить текущие кандидаты на одном рынке |
 | [Отрицательные примеры](../notebooks/representations/05_retrieval_negatives.ipynb) | Как влияют трудные примеры и заморозка начальных эмбеддингов |
 

@@ -13,8 +13,6 @@ from recsys.expanded.config import write_json
 
 def profiles() -> None:
     root = Path("artifacts/integration-v1")
-    destination = Path("configs/profiles")
-    destination.mkdir(exist_ok=True)
     costs = pl.read_csv(root / "report/cost_summary.csv")
     result = {}
     for role, name in [("quality", "F_full300"), ("efficient", "B_memory100")]:
@@ -23,17 +21,6 @@ def profiles() -> None:
         metrics = json.loads((directory / "result.json").read_text(encoding="utf-8"))
         cost = costs.filter(pl.col("name") == name).row(0, named=True)
         digest = hashlib.sha256((directory / "model.txt").read_bytes()).hexdigest()
-        text = (
-            f'role = "{role}"\nexperiment_version = "integration-v1"\n'
-            f'model_name = "{name}"\nmodel_path = "{directory.as_posix()}/model.txt"\n'
-            f'metadata_path = "{directory.as_posix()}/model.json"\nmodel_sha256 = "{digest}"\n'
-            f"candidate_limit = {info['spec']['limit']}\n"
-            f"als = {str(info['spec']['family'] == 'als').lower()}\nmemory = true\n"
-            f"validation_ndcg_10 = {metrics['ndcg_10_positive']}\n"
-            f"validation_candidate_recall = {metrics['candidate_recall']}\n"
-            'status = "validated offline; online serving not benchmarked"\n'
-        )
-        (destination / f"{role}.toml").write_text(text, encoding="utf-8")
         result[role] = {
             "spec": info["spec"],
             "model_sha256": digest,

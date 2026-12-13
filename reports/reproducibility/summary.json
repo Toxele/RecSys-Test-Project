@@ -1,0 +1,26 @@
+{
+  "state": "completed",
+  "saved_utc": "2026-12-13T11:33:08.095225+00:00",
+  "completed": [
+    "Raw 3-Parquet to answer.csv reproduced from isolated checkout and fresh locked environment",
+    "Reference SHA ced03094178e5a84f85beab2ba1a8e235a4c73af1517eadda324c0f5cb465287 matched; 31038 requests, zero violations",
+    "31 report notebooks replayed from restored bundle without torch or model retraining, 105.21 seconds",
+    "288 report inputs archived off Git with checksums, dataset hashes, AST notebook signatures and safe restore",
+    "EDA cache portable across project directories and raw-file timestamps, tested",
+    "98 MLflow records restored, UI HTTP 200 and API returned 98 runs",
+    "Full hot request 200 requests / 154 markets / 2 measured repeats, including anchor lookup",
+    "Full hot latency p50 185.07 ms / p95 323.12 ms / p99 377.43 ms",
+    "Documentation updated: commands, hardware/timing, Transformer architecture, control dates, pilot interpretation",
+    "Runtime profiles separated from release manifests and validation reports",
+    "134 pytest checks passed; Ruff lint and formatting passed"
+  ],
+  "known_limitations": [
+    "Hot request item sets match batch for 200/200, order 199/200. Near-tied Float32 ALS scores depend on batched versus vector BLAS reduction. Frozen batch export remains exact.",
+    "Hot benchmark excludes external storage, HTTP/network and queue; market indexes cover selected markets and seeds",
+    "Off-Git notebook input archive is local only and must be provided separately for report replay",
+    "Full historical retraining not repeated"
+  ],
+  "bundle_bytes": 454421594,
+  "bundle_sha256": "00633c6b2f958ceae9870758bb931c921abb282df4dbf3054844ee951b75fcfe",
+  "no_commits_or_push": true
+}

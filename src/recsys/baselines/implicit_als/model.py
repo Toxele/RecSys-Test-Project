@@ -24,7 +24,9 @@ def fit_market(interactions: pl.DataFrame, day: int, config: ClassicConfig) -> t
             ).alias("confidence")
         )
         .group_by("user_id", "item_id")
-        .agg(pl.col("confidence").sum())
+        # Sum Float32 contributions in Float64 before the final CSR cast.
+        # This keeps the interaction matrix invariant to grouped row order.
+        .agg(pl.col("confidence").cast(pl.Float64).sum())
     )
     users, user_index = np.unique(pairs["user_id"].to_numpy(), return_inverse=True)
     items, item_index = np.unique(pairs["item_id"].to_numpy(), return_inverse=True)

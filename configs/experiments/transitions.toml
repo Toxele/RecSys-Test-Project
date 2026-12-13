@@ -1,0 +1,12 @@
+name = "directed-transitions-v1"
+output_dir = "artifacts/directed-transitions-v1"
+train_days = [-21, -20, -19, -18, -17, -16, -15, -14, -13, -12, -11, -10, -9, -8, -7, -6, -5]
+validation_days = [-4, -3]
+window_days = 7
+session_minutes = 30
+half_life_days = 3.0
+minimum_users = 2
+source_limit = 100
+shrinkage = 5.0
+partitions = 8
+seed = 42

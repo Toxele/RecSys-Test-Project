@@ -1,0 +1,30 @@
+{
+  "ranking": {
+    "name": "F_full300",
+    "family": "als",
+    "memory": true,
+    "limit": 300,
+    "cascade": false,
+    "queries": 991921.0,
+    "queries_with_targets": 15875.0,
+    "ndcg_10": 0.0027589927322038523,
+    "ndcg_10_positive": 0.17239072944380335,
+    "recall_100": 0.0070245217225738295,
+    "recall_100_positive": 0.43891468419383656,
+    "oracle": 0.5045943567904864,
+    "candidate_recall": 0.4861907267030529,
+    "oracle_after_30": 0.35452049109594247,
+    "oracle_after_50": 0.40007903325118854,
+    "fit_seconds": 26.995945299999676,
+    "train_queries": 91857,
+    "train_positive_groups": 52859,
+    "train_positive_rows": 68302,
+    "validation_candidate_rows": 4363228,
+    "validation_scored_queries": 16858,
+    "pool_size_max": 300
+  },
+  "retrieval": {
+    "candidate_recall": 0.4861907267030529,
+    "candidate_limit": 300
+  }
+}

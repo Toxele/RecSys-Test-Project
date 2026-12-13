@@ -4,6 +4,7 @@ import argparse
 import json
 import math
 import os
+from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 from time import perf_counter
@@ -107,10 +108,19 @@ def als_top(
     return result
 
 
-def predict_day(data: Data, classic: ClassicConfig, day: int, methods: list[str]) -> None:
+def predict_day(
+    data: Data,
+    classic: ClassicConfig,
+    day: int,
+    methods: list[str],
+    *,
+    factor_sink: Callable[[int, pl.DataFrame, tuple, set[int]], None] | None = None,
+) -> None:
     output = data.output / str(day)
     output.mkdir(exist_ok=True)
     pending = [method for method in methods if not (output / f"{method}.complete.json").exists()]
+    if factor_sink is not None and "implicit_als" in methods and "implicit_als" not in pending:
+        pending.append("implicit_als")
     if not pending:
         return
     queries, targets, _ = data.selected(day)
@@ -166,6 +176,12 @@ def predict_day(data: Data, classic: ClassicConfig, day: int, methods: list[str]
     catalogs = current.partition_by("market_id", as_dict=True)
     writers = {name: Writer(output / f"{name}.parquet") for name in methods}
     durations = dict.fromkeys(methods, 0.0)
+    components = {
+        "graph_fit_seconds": 0.0,
+        "als_fit_seconds": 0.0,
+        "als_retrieval_seconds": 0.0,
+        "factor_capture_seconds": 0.0,
+    }
     started = perf_counter()
     fixed_parts = fixed.partition_by("request_id", as_dict=True) if fixed is not None else {}
     for number, (key, group_queries) in enumerate(
@@ -189,15 +205,23 @@ def predict_day(data: Data, classic: ClassicConfig, day: int, methods: list[str]
             )
             before = perf_counter()
             graph = fit_neighbors(group, popularity.item_ids, seeds, classic, day)
+            components["graph_fit_seconds"] += perf_counter() - before
             for name in ["covisitation", "personalized"]:
                 if name in durations:
                     durations[name] += perf_counter() - before
         als = {}
+        fitted = None
+        candidate_items: set[int] = set()
         if need_als and group.height:
             before = perf_counter()
             fitted = fit_market(group, day, classic)
+            components["als_fit_seconds"] += perf_counter() - before
+            retrieving = perf_counter()
             als = als_top(rows, popularity.item_ids, fitted, contact_map)
-            del fitted
+            components["als_retrieval_seconds"] += perf_counter() - retrieving
+            if factor_sink is None:
+                del fitted
+                fitted = None
             durations["implicit_als"] += perf_counter() - before
         for start in range(0, len(rows), 128):
             batch = rows[start : start + 128]
@@ -248,6 +272,13 @@ def predict_day(data: Data, classic: ClassicConfig, day: int, methods: list[str]
                 )
                 assert_eligible(frame, group_queries, active, contacts)
                 writers[name].write(frame)
+                if factor_sink is not None:
+                    candidate_items.update(frame["item_id"].to_list())
+        if factor_sink is not None and fitted is not None:
+            saving = perf_counter()
+            factor_sink(int(key[0]), group_queries, fitted, candidate_items)
+            components["factor_capture_seconds"] += perf_counter() - saving
+            del fitted
         if number % 100 == 0:
             print(
                 f"day={day}: {number}/{markets.height} markets, {perf_counter() - started:.1f}s",
@@ -265,6 +296,17 @@ def predict_day(data: Data, classic: ClassicConfig, day: int, methods: list[str]
             "scope": "all target queries plus fixed hash background sample",
         }
         (output / f"{name}.complete.json").write_text(json.dumps(metadata), encoding="utf-8")
+    (output / "generation_components.json").write_text(
+        json.dumps(
+            {
+                **components,
+                "queries": queries.height,
+                "methods": methods,
+                "market_loop_seconds": perf_counter() - started,
+            }
+        ),
+        encoding="utf-8",
+    )
 
 
 def unions(output: Path, offset: int) -> list[str]:

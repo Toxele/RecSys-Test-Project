@@ -1,0 +1,30 @@
+{
+  "ranking": {
+    "name": "B_memory100",
+    "family": "light",
+    "memory": true,
+    "limit": 100,
+    "cascade": false,
+    "queries": 991921.0,
+    "queries_with_targets": 15875.0,
+    "ndcg_10": 0.0027055413774749685,
+    "ndcg_10_positive": 0.1690509170826046,
+    "recall_100": 0.005845295130538148,
+    "recall_100_positive": 0.3652328183419547,
+    "oracle": 0.3817868925454619,
+    "candidate_recall": 0.3652328183419547,
+    "oracle_after_30": 0.3277258371125536,
+    "oracle_after_50": 0.3598493109953194,
+    "fit_seconds": 28.403079499999876,
+    "train_queries": 91857,
+    "train_positive_groups": 40430,
+    "train_positive_rows": 48533,
+    "validation_candidate_rows": 1685614,
+    "validation_scored_queries": 16858,
+    "pool_size_max": 100
+  },
+  "retrieval": {
+    "candidate_recall": 0.3652328183419547,
+    "candidate_limit": 100
+  }
+}

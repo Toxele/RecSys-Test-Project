@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import hashlib
 import json
 import subprocess
 import sys
@@ -10,16 +9,13 @@ from time import perf_counter
 
 from recsys.als_features.factors import config
 from recsys.expanded.config import write_json
+from recsys.releases import Release
 
 
 def verify_profiles() -> None:
     for role in ["quality", "efficient"]:
         profile = tomllib.loads(Path(f"configs/profiles/{role}.toml").read_text(encoding="utf-8"))
-        if (
-            hashlib.sha256(Path(profile["model_path"]).read_bytes()).hexdigest()
-            != profile["model_sha256"]
-        ):
-            raise ValueError(f"Frozen model changed: {role}")
+        Release(Path(profile["release"])).verify()
 
 
 def run() -> None:

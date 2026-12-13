@@ -26,6 +26,9 @@ def parser() -> argparse.ArgumentParser:
         "--notebooks", action="store_true", help="execute reports without fitting models"
     )
     result.add_argument(
+        "--export", action="store_true", help="run the frozen quality pipeline and audit answer.csv"
+    )
+    result.add_argument(
         "--only", nargs="+", help="notebook paths relative to notebooks, without .ipynb"
     )
     result.add_argument(
@@ -41,11 +44,24 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--temporal-config", default="configs/experiments/temporal.toml")
     result.add_argument("--rerank-config", default="configs/experiments/reranking.toml")
     result.add_argument("--classic-config", default="configs/experiments/classic.toml")
+    result.add_argument("--review-bundle", help="restore complete notebook inputs from a ZIP file")
+    result.add_argument("--tracking", action="store_true", help="restore portable MLflow history")
     return result
 
 
 def plan(args: argparse.Namespace) -> list[tuple[str, list[str]]]:
     steps = []
+    if args.review_bundle:
+        steps.append(
+            (
+                "Restore notebook inputs",
+                ["-m", "recsys.reproducibility.bundle", "restore", "--file", args.review_bundle],
+            )
+        )
+    if args.tracking:
+        steps.append(
+            ("Restore MLflow history", ["-m", "recsys.reproducibility.tracking", "restore"])
+        )
     if args.only and not args.notebooks:
         raise ValueError("--only requires --notebooks")
     if args.prepare in ["temporal", "all"]:
@@ -104,6 +120,10 @@ def plan(args: argparse.Namespace) -> list[tuple[str, list[str]]]:
                 "Run four classical sources including CPU ALS and co-visitation",
                 ["-m", "recsys.baselines.run", "--config", args.classic_config],
             )
+        )
+    if args.export:
+        steps.append(
+            ("Export and audit recommendations", ["scripts/make_answer.py", "--verify-reference"])
         )
     if args.notebooks:
         command = ["-m", "recsys.notebook_workflow"]

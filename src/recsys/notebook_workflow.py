@@ -46,6 +46,7 @@ ORDER = [
     "representations/04_gpu_complementary_pilot",
     "representations/05_retrieval_negatives",
     "validation/04_robustness",
+    "retrieval/02_directed_transitions",
     "00_research_map",
 ]
 

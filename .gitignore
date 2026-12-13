@@ -18,6 +18,7 @@ build/
 /dataset/
 /data/
 /artifacts/
+/answer.csv
 /mlruns/
 /mlartifacts/
 *.parquet
