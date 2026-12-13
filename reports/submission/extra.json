@@ -1,0 +1,16 @@
+{
+  "queries": 539098,
+  "recommendations": 5390894,
+  "violations": 0,
+  "short_list_policy": "min(10, number of eligible catalog items)",
+  "state": "completed",
+  "answer_sha256": "e2ec7514f5e0c46fe3e85a577738a79f07f294b5dcc0993d8ab3fc8eadaf2f47",
+  "batches": 59,
+  "batch_queries": 10000,
+  "reused_primary_requests": 31038,
+  "primary_order_differences_before_reuse": 44,
+  "total_seconds": 3685.469613100001,
+  "short_lists": 13,
+  "bytes": 72155681,
+  "timing_scope": "current export invocation with two validated initial batches reused from the first sequential run"
+}
